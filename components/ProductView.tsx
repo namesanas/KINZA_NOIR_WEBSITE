@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/content/site";
-import { formatPrice, productNo } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { Icon } from "./Icon";
@@ -60,7 +60,7 @@ export function ProductView({ product }: { product: Product }) {
       </div>
 
       <div className="pdp__info">
-        <p className="kicker"><em className="accent">No. {productNo(product.slug)}</em> · {product.category}</p>
+        <p className="kicker">{product.category} / Drop 01</p>
         <h1 className="pdp__title">{product.name}</h1>
         <p className="price price--lg">
           {product.compareAtPrice && <s className="price__was">{formatPrice(product.compareAtPrice)}</s>}
@@ -93,7 +93,7 @@ export function ProductView({ product }: { product: Product }) {
         <div className="opt">
           <p className="opt__label">
             Size {size && <span>{size}</span>}
-            <a href="#size-guide" className="opt__guide">
+            <a href="#size-guide" className="opt__guide" onClick={() => document.getElementById("size-guide")?.setAttribute("open", "")}>
               <Icon name="ruler" size={16} /> Size guide
             </a>
           </p>
@@ -103,7 +103,6 @@ export function ProductView({ product }: { product: Product }) {
             className={`sizes ${needSize ? "shake" : ""}`}
             role="radiogroup"
             aria-label="Size"
-            onAnimationEnd={() => setNeedSize(false)}
           >
             {product.sizes.map((s) => {
               const out = soldOutSizes.includes(s) || product.soldOut;
@@ -114,7 +113,7 @@ export function ProductView({ product }: { product: Product }) {
                   aria-checked={size === s}
                   disabled={out}
                   className={`size ${size === s ? "is-on" : ""}`}
-                  onClick={() => setSize(s)}
+                  onClick={() => { setSize(s); setNeedSize(false); }}
                   aria-label={out ? `${s}, sold out` : s}
                 >
                   {s}
@@ -122,7 +121,7 @@ export function ProductView({ product }: { product: Product }) {
               );
             })}
           </div>
-          {needSize && <p className="field__error">Please pick a size.</p>}
+          {needSize && <p className="field__error" role="alert">Please pick a size.</p>}
         </div>
 
         <div className="buy">
@@ -140,7 +139,7 @@ export function ProductView({ product }: { product: Product }) {
           </button>
         </div>
         {!allSoldOut && (
-          <button className="btn btn--wa btn--block" onClick={() => addToBag(true)}>
+          <button className="btn btn--ghost btn--block" onClick={() => addToBag(true)}>
             <Icon name="whatsapp" /> Order now on WhatsApp
           </button>
         )}
@@ -182,7 +181,7 @@ export function ProductView({ product }: { product: Product }) {
           <details>
             <summary>Shipping &amp; swaps</summary>
             <p>{site.shipping.note}</p>
-            {site.shipping.freeAbove > 0 && <p>Free shipping on orders above {formatPrice(site.shipping.freeAbove)}.</p>}
+            {site.shipping.freeAbove > 0 && <p>Free shipping on orders of {formatPrice(site.shipping.freeAbove)} or more.</p>}
             <p>{site.returns}</p>
           </details>
         </div>

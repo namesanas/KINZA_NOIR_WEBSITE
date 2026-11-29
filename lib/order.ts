@@ -45,6 +45,7 @@ export function buildOrderMessage(lines: CartLine[], c: Customer, orderId: strin
     .trim();
 }
 
-export function whatsappUrl(message: string) {
-  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function whatsappUrl(message: string, backup = false) {
+  const number = backup ? site.backupWhatsappNumber : site.whatsappNumber;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

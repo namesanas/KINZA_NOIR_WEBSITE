@@ -9,12 +9,12 @@ whole order opens in WhatsApp, already written and ready to send to you.
 
 | File | What it controls |
 |---|---|
-| `content/site.ts` | **WhatsApp number**, announcement bar, home page text, about text, shipping fee and free-shipping limit, payment options, returns text, size guide, Instagram link |
+| `content/site.ts` | **Primary and backup WhatsApp numbers**, announcement bar, home page text, about text, shipping fee and free-shipping limit, payment options, returns text, size guide, Instagram link |
 | `content/products.ts` | **Products**: name, price, "was" price, colours, sizes, sold-out sizes, description, details, badge, and which ones show on the home page (`featured: true`) |
 | `content/images/` | Your product photos (see the steps at the top of `products.ts`) |
 
 Lines marked `← PLACEHOLDER` are sample values. Replace them before you go live.
-**Most important: set `whatsappNumber` in `content/site.ts`.**
+The primary and backup WhatsApp contacts are configured in `content/site.ts`.
 
 ### Common edits
 - **Change a price:** edit `price:` in `content/products.ts`.
@@ -62,11 +62,16 @@ automatically when you push).
 The bag and the customer's details are saved in their own browser, so nothing is lost on refresh.
 There's no database and no server: nothing to maintain or pay for.
 
+## Custom print studio
+
+At `/custom/`, a customer can preview a base colour, short print text and placement, then share the quantity and artwork brief with the primary studio contact on WhatsApp. The customer attaches reference images in the chat. The studio confirms artwork and pricing before production.
+
+The homepage campaign image is a generated lookbook mockup in `public/campaign/`. The catalogue uses garment illustrations until you add product photos.
+
 ## Project map (you usually won't need these)
 ```
 app/          pages: home, shop, product/[slug], 404, favicon (icon.svg)
 components/   header, footer, bag drawer, product card/page, logo, animations
 lib/          prices, totals, WhatsApp message builder
 ```
-Logos: **06 Through-Needle** wordmark (header and hero) and a bolder **01 Fused Monogram**
-(favicon, footer, about section), in `components/Logo.tsx`.
+The header uses the original fused KN monogram. The through-needle wordmark appears in the footer.

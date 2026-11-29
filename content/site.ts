@@ -15,93 +15,40 @@ export const site = {
 
   /* Orders are sent here. Country code + number, digits only, no "+" or spaces.
      Example for an Indian number 98765 43210 → "919876543210". */
-  whatsappNumber: "910000000000", // ← PLACEHOLDER: put your WhatsApp number here
+  whatsappNumber: "917055164728",
+  backupWhatsappNumber: "917052115428",
 
   currency: { code: "INR", locale: "en-IN" },
 
   /* Thin bar at the very top of every page. Set to "" to hide it. */
-  announcement: "Drop 01 is out now  ·  Free shipping on orders over ₹1,499",
+  announcement: "Free shipping on orders of ₹1,499 or more",
 
   /* ── HOME ──────────────────────────────────────────────────────────────── */
   hero: {
-    kicker: "Drop 01 · *the first stitch*",
-    // Three lines of the big headline. The middle word is the gold italic one.
-    headline: ["Stitched", "in", "culture."],
-    text: "Six tees, drawn by us, printed in tiny batches. Wear the inside joke. Once a design is gone, it's gone.",
-    cta: "Shop Drop 01",
-    link: "How ordering works",
-    productSlug: "through-needle-tee", // the big tee in the hero
-    secondSlug: "running-stitch-tee", // the tee peeking out behind it
-    badgeText: "ORIGINAL DESIGNS · SMALL BATCHES · KINZA NOIR · ",
+    kicker: "Drop 01 / The First Stitch",
+    headline: ["Culture,", "in print."],
+    text: "Oversized tees for inside jokes, late nights and the things everyone’s talking about. Original artwork, printed in small batches.",
+    cta: "Shop the collection",
+    link: "Make a custom tee",
   },
-
-  marquee: ["Made for the group chat", "Worn for the streets", "Drawn in-house", "Printed in tiny batches"],
 
   collection: {
-    kicker: "*the collection*",
-    title: "Drop 01",
-    text: "Our first six. A signature, a few loud ones and the basics you'll steal back from your siblings. Heavyweight cotton, roomy cuts, prints that survive the wash.",
-  },
-
-  lookbook: {
-    productSlug: "through-needle-tee",
-    quote: "One needle. Two words. *The tee that started it all.*",
-    caption: "Through-Needle Tee in Noir. Puff print on the chest, the full logo across the back.",
-  },
-
-  fits: {
-    kicker: "*pick your*",
-    title: "Fit",
-    // Each fit's one-liner is set in content/products.ts → categories.
+    kicker: "The collection",
+    title: "The first drop.",
   },
 
   manifesto: {
-    kicker: "*the label*",
-    // *words in stars* turn gold and italic
-    text: "We're four friends who couldn't find tees that looked *clean* and still said *something*. So we started drawing our own: internet culture, late-night thoughts, the jokes only your group chat gets. Then we print them in *tiny batches*, because nobody wants to show up in the same tee as everyone else.",
-    signature: "Four friends, one needle.",
+    text: "We started KINZA NOIR to put the things we share into print. A joke between friends, a midnight thought, a detail you only notice up close. We draw each design in-house and print it in small batches.",
   },
 
   ordering: {
-    kicker: "*how it works*",
-    title: "Ordering is just a chat.",
-    text: "No accounts, no passwords, no card details. Fill your bag, tap send, and your order lands on our WhatsApp. A real person replies to sort payment and shipping.",
-    // The pretend chat on the home page. "me" = customer, "us" = KINZA NOIR.
-    chat: [
-      { from: "me", text: "Hi! I'd like the Through-Needle Tee, Noir, size L" },
-      { from: "us", text: "Great pick. That's ₹1,199 with free shipping over ₹1,499. UPI or cash on delivery?" },
-      { from: "me", text: "UPI please" },
-      { from: "us", text: "Done. It ships within 2–4 days. We'll send tracking here." },
-    ],
+    text: "Choose your tee, colour and size, then add it to your bag. At checkout, send your order details to us on WhatsApp. We’ll confirm payment and delivery in the chat.",
   },
 
-  /* The care-label style "small print" block (your FAQ). */
-  smallPrint: {
-    kicker: "*the small print*",
-    title: "Read the label.",
-    rows: [
-      // ← PLACEHOLDER: check each one matches how you actually work.
-      { label: "Paying", text: "UPI or cash on delivery. We share UPI details on WhatsApp once your order's confirmed." },
-      { label: "Shipping", text: "Dispatched in 2–4 working days, anywhere in India. Free over ₹1,499." },
-      { label: "Fit", text: "Cut oversized. Take your usual size for the slouch, size down for a closer fit." },
-      { label: "Swaps", text: "Wrong size? Swap it within 7 days, unworn and tags on. Just message us." },
-      { label: "Restocks", text: "Rarely. Tiny batches mean most designs don't come back." },
-    ],
-    care: "Wash cold, inside out · Do not bleach · Iron low, never on the print",
-  },
-
-  community: {
-    kicker: "*wear it, post it*",
-    title: "Tag us. Get reposted.",
-    text: "Show us how you style yours. Our favourite fits end up on our page, and new drops land there first.",
-    handle: "@kinzanoir", // ← PLACEHOLDER
-  },
-
-  /* ── SHOP PAGE ─────────────────────────────────────────────────────────── */
   shop: {
-    kicker: "*the full drop*",
-    title: "Shop Drop 01",
-    text: "Six tees. Tiny batches. Restocks? Probably not.",
+    kicker: "Drop 01 / The First Stitch",
+    title: "The collection.",
+    text: "Browse original graphics, oversized cuts and everyday essentials.",
   },
 
   /* ── PRODUCT PAGE ──────────────────────────────────────────────────────── */
@@ -134,7 +81,7 @@ export const site = {
   },
 
   social: {
-    instagram: "https://instagram.com/", // ← PLACEHOLDER: your Instagram profile link
+    instagram: "", // ← PLACEHOLDER: your Instagram profile link
     email: "", // optional, e.g. "hello@kinzanoir.com"
   },
 } as const;

@@ -29,7 +29,7 @@ export function CartDrawer() {
   const lastFocus = useRef<HTMLElement | null>(null);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
-  const [sent, setSent] = useState<{ id: string; url: string } | null>(null);
+  const [sent, setSent] = useState<{ id: string; url: string; backupUrl: string } | null>(null);
   const totals = cartTotals(lines);
 
   // Remember the customer's details in this browser for next time.
@@ -89,7 +89,7 @@ export function CartDrawer() {
   function validate() {
     const er: typeof errors = {};
     if (customer.name.trim().length < 2) er.name = "Please enter your name.";
-    if (customer.phone.replace(/\D/g, "").length < 10) er.phone = "Enter a 10-digit mobile number.";
+    if (!/^(?:91)?\d{10}$/.test(customer.phone.replace(/[\s()+-]/g, ""))) er.phone = "Enter a 10-digit mobile number.";
     if (customer.address.trim().length < 8) er.address = "Please enter your full address.";
     if (customer.city.trim().length < 2) er.city = "Enter your city.";
     if (!/^\d{6}$/.test(customer.pincode.trim())) er.pincode = "PIN code is 6 digits.";
@@ -103,11 +103,12 @@ export function CartDrawer() {
     e.preventDefault();
     if (!validate()) return;
     const id = makeOrderId();
-    const url = whatsappUrl(buildOrderMessage(lines, customer, id));
+    const message = buildOrderMessage(lines, customer, id);
+    const url = whatsappUrl(message);
     const { note: _note, ...keep } = customer;
     localStorage.setItem(DETAILS_KEY, JSON.stringify(keep));
     window.open(url, "_blank", "noopener");
-    setSent({ id, url });
+    setSent({ id, url, backupUrl: whatsappUrl(message, true) });
     cart.setView("sent");
   }
 
@@ -153,7 +154,7 @@ export function CartDrawer() {
             {lines.length === 0 ? (
               <div className="empty">
                 <p className="empty__title">Nothing in here yet.</p>
-                <p className="muted">Drop 01 is printed in tiny batches. Don't sleep on it.</p>
+                <p className="muted">Choose a tee, then pick your colour and size.</p>
                 <Link href="/shop/" className="btn btn--dark" onClick={cart.close}>
                   Shop Drop 01
                 </Link>
@@ -247,13 +248,14 @@ export function CartDrawer() {
               <Icon name="check" />
             </div>
             <p className="eyebrow">Order {sent.id}</p>
-            <h3 className="sent__title">Hit send in WhatsApp and it's yours.</h3>
+            <h3 className="sent__title">Send your order in the chat.</h3>
             <p className="muted">
               We've written your order out in WhatsApp. Send it and we'll reply to sort payment and shipping.
             </p>
             <a className="btn btn--ghost" href={sent.url} target="_blank" rel="noopener">
-              WhatsApp didn't open? Try again
+              Reopen order on WhatsApp
             </a>
+            <a className="studio-link" href={sent.backupUrl} target="_blank" rel="noopener">Use backup WhatsApp</a>
             <button className="btn btn--dark" onClick={finish}>
               Sent it. Clear my bag
             </button>
@@ -282,11 +284,11 @@ export function CartDrawer() {
               </p>
             )}
             {view === "bag" ? (
-              <button className="btn btn--dark btn--block" onClick={() => cart.setView("checkout")}>
-                Continue <Icon name="arrow-right" />
+              <button key="continue" type="button" className="btn btn--dark btn--block" onClick={event => { event.preventDefault(); cart.setView("checkout"); }}>
+                Continue to checkout
               </button>
             ) : (
-              <button className="btn btn--wa btn--block" type="submit" form="checkout">
+              <button key="submit-order" className="btn btn--wa btn--block" type="submit" form="checkout">
                 <Icon name="whatsapp" /> Send order on WhatsApp
               </button>
             )}

@@ -7,6 +7,8 @@ export type ProductColor = {
   images?: (StaticImageData | string)[];
 };
 
+export type PrintArt = string | { logo: true };
+
 export type Product = {
   slug: string;
   name: string;
@@ -21,8 +23,8 @@ export type Product = {
   sizes: string[];
   soldOutSizes?: string[];
   colors: ProductColor[];
-  /** Text drawn on the tee illustration when there are no photos. Use \n for new lines. */
-  print: { front?: string; back?: string };
+  /** Text or the shared needle artwork drawn when a colour has no photos. */
+  print: { front?: PrintArt; back?: PrintArt };
 };
 
 export type CartLine = {

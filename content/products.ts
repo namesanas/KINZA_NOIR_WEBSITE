@@ -40,7 +40,7 @@ export const products: Product[] = [
       { name: "Noir", hex: "#141414" },
       { name: "Bone", hex: "#E9E3D6" },
     ],
-    print: { front: "KN", back: "KINZA\nNOIR" },
+    print: { front: { logo: true }, back: { logo: true } },
   },
   {
     slug: "running-stitch-tee",
@@ -64,7 +64,7 @@ export const products: Product[] = [
     category: "Essentials",
     price: 899, // ← PLACEHOLDER
     featured: true,
-    description: "The fused KN monogram, small on the chest. The tee you'll reach for every day.",
+    description: "The signature needle mark, stitched small on the chest. The tee you'll reach for every day.",
     details: ["240 GSM cotton", "Boxy fit", "Embroidered chest monogram"],
     sizes: ["S", "M", "L", "XL", "XXL"],
     soldOutSizes: [],
@@ -73,7 +73,7 @@ export const products: Product[] = [
       { name: "Olive", hex: "#4B4A3A" },
       { name: "Bone", hex: "#E9E3D6" },
     ],
-    print: { front: "KN" },
+    print: { front: { logo: true } },
   },
   {
     slug: "late-night-loading-tee",
@@ -102,7 +102,7 @@ export const products: Product[] = [
       { name: "Noir", hex: "#141414" },
       { name: "Clay", hex: "#8C5A43" },
     ],
-    print: { front: "KN", back: "THREAD\nCOUNT" },
+    print: { front: { logo: true }, back: "THREAD\nCOUNT" },
   },
   {
     slug: "noir-essential-tee",

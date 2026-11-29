@@ -60,7 +60,7 @@ export function ProductView({ product }: { product: Product }) {
       </div>
 
       <div className="pdp__info">
-        <p className="kicker">{product.category} / Drop 01</p>
+        <p className="kicker">{product.category} / {site.drop}</p>
         <h1 className="pdp__title">{product.name}</h1>
         <p className="price price--lg">
           {product.compareAtPrice && <s className="price__was">{formatPrice(product.compareAtPrice)}</s>}

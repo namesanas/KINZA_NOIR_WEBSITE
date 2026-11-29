@@ -5,28 +5,9 @@ whole order opens in WhatsApp, already written and ready to send to you.
 
 ---
 
-## ✏️ Everything you edit is in `content/`
+## Update the storefront
 
-| File | What it controls |
-|---|---|
-| `content/site.ts` | **Primary and backup WhatsApp numbers**, announcement bar, home page text, about text, shipping fee and free-shipping limit, payment options, returns text, size guide, Instagram link |
-| `content/products.ts` | **Products**: name, price, "was" price, colours, sizes, sold-out sizes, description, details, badge, and which ones show on the home page (`featured: true`) |
-| `content/images/` | Your product photos (see the steps at the top of `products.ts`) |
-
-Lines marked `← PLACEHOLDER` are sample values. Replace them before you go live.
-The primary and backup WhatsApp contacts are configured in `content/site.ts`.
-
-### Common edits
-- **Change a price:** edit `price:` in `content/products.ts`.
-- **Mark a size sold out:** add it to `soldOutSizes: ["S"]`.
-- **Sell out a whole product:** set `soldOut: true`.
-- **Add a product:** copy a whole `{ ... },` block, give it a new unique `slug`, and change the values.
-- **Add photos:** put the files in `content/images/`, import them at the top of `products.ts`,
-  and add them to that colour: `{ name: "Noir", hex: "#141414", images: [front, back] }`.
-  Products without photos show a clean tee illustration in their colour.
-- **Change the WhatsApp message wording:** `lib/order.ts` → `buildOrderMessage`.
-
----
+Start in [content/](content/README.md). That folder contains the catalog, campaign and product images, needle artwork, customer contacts, storefront copy, stock, shipping settings and the size chart. Its guide includes a listing you can copy.
 
 ## ▶️ Run it on your computer
 
@@ -64,14 +45,14 @@ There's no database and no server: nothing to maintain or pay for.
 
 ## Custom print studio
 
-At `/custom/`, a customer can preview a base colour, short print text and placement, then share the quantity and artwork brief with the primary studio contact on WhatsApp. The customer attaches reference images in the chat. The studio confirms artwork and pricing before production.
+At `/custom/`, a customer can preview a base colour, short print text and placement, then share the quantity and artwork brief with the studio on WhatsApp. The customer attaches reference images in the chat. The studio confirms artwork and pricing before production.
 
-The homepage campaign image is a generated lookbook mockup in `public/campaign/`. The catalogue uses garment illustrations until you add product photos.
+The homepage campaign image is a generated lookbook mockup in `content/images/`. The catalogue uses garment illustrations until you add product photos.
 
 ## Project map (you usually won't need these)
 ```
-app/          pages: home, shop, product/[slug], 404, favicon (icon.svg)
+app/          pages: home, shop, product/[slug], 404
 components/   header, footer, bag drawer, product card/page, logo, animations
 lib/          prices, totals, WhatsApp message builder
 ```
-The header uses the original fused KN monogram. The through-needle wordmark appears in the footer.
+The header, browser icon and branded garment illustrations share the needle artwork in `content/brand/`.

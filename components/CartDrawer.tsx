@@ -29,7 +29,7 @@ export function CartDrawer() {
   const lastFocus = useRef<HTMLElement | null>(null);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
-  const [sent, setSent] = useState<{ id: string; url: string; backupUrl: string } | null>(null);
+  const [sent, setSent] = useState<{ id: string; url: string } | null>(null);
   const totals = cartTotals(lines);
 
   // Remember the customer's details in this browser for next time.
@@ -108,7 +108,7 @@ export function CartDrawer() {
     const { note: _note, ...keep } = customer;
     localStorage.setItem(DETAILS_KEY, JSON.stringify(keep));
     window.open(url, "_blank", "noopener");
-    setSent({ id, url, backupUrl: whatsappUrl(message, true) });
+    setSent({ id, url });
     cart.setView("sent");
   }
 
@@ -156,7 +156,7 @@ export function CartDrawer() {
                 <p className="empty__title">Nothing in here yet.</p>
                 <p className="muted">Choose a tee, then pick your colour and size.</p>
                 <Link href="/shop/" className="btn btn--dark" onClick={cart.close}>
-                  Shop Drop 01
+                  Shop the collection
                 </Link>
               </div>
             ) : (
@@ -255,7 +255,6 @@ export function CartDrawer() {
             <a className="btn btn--ghost" href={sent.url} target="_blank" rel="noopener">
               Reopen order on WhatsApp
             </a>
-            <a className="studio-link" href={sent.backupUrl} target="_blank" rel="noopener">Use backup WhatsApp</a>
             <button className="btn btn--dark" onClick={finish}>
               Sent it. Clear my bag
             </button>

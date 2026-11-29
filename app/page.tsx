@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { TeeArt } from "@/components/TeeArt";
-import { Monogram } from "@/components/Logo";
 
 export default function Home() {
   const featured = products.filter(product => product.featured);
@@ -22,8 +21,8 @@ export default function Home() {
           </div>
         </div>
         <figure className="campaign__picture">
-          <Image src="/campaign/first-stitch.webp" alt="Campaign illustration of the signature KINZA NOIR back print on a black oversized tee" fill priority sizes="(max-width: 700px) 100vw, 55vw" />
-          <figcaption><span>Drop 01 lookbook</span><span>The First Stitch</span></figcaption>
+          <Image src={site.hero.image} alt={site.hero.alt} fill priority sizes="(max-width: 700px) 100vw, 55vw" />
+          <figcaption><span>{site.hero.caption[0]}</span><span>{site.hero.caption[1]}</span></figcaption>
         </figure>
       </section>
       <section className="section container" aria-labelledby="edit-title">
@@ -39,31 +38,30 @@ export default function Home() {
       </section>
       <section className="studio-invite container" aria-labelledby="studio-title">
         <div className="studio-sample" aria-hidden="true">
-          <div className="sample-sheet"><TeeArt hex="#ded8cb" text={"YOUR\nPRINT"} side="back" /></div>
+          <div className="sample-sheet"><TeeArt hex="#ded8cb" art={"YOUR\nPRINT"} side="back" /></div>
           <span className="material-strip"><i /><i /><i /></span>
         </div>
         <div className="studio-invite__copy">
-          <p className="overline">Custom print studio</p>
-          <h2 className="editorial" id="studio-title">Make it <em>yours.</em></h2>
-          <p>A line from the group chat. A sketch for your crew. Choose a tee, try your print placement, and build a brief for the studio.</p>
-          <Link className="btn btn--light" href="/custom/">Start a custom print</Link>
+          <p className="overline">{site.studio.label}</p>
+          <h2 className="editorial" id="studio-title">{site.studio.inviteTitle[0]} <em>{site.studio.inviteTitle[1]}</em></h2>
+          <p>{site.studio.inviteText}</p>
+          <Link className="btn btn--light" href="/custom/">{site.studio.inviteAction}</Link>
         </div>
       </section>
       <section className="section container label-notes">
         <div id="about">
-          <Monogram size={35} />
-          <p className="overline">Our story</p>
-          <h2 className="editorial">Four friends.<br /><em>One needle.</em></h2>
+          <p className="overline">{site.manifesto.label}</p>
+          <h2 className="editorial">{site.manifesto.title[0]}<br /><em>{site.manifesto.title[1]}</em></h2>
           <p>{site.manifesto.text}</p>
         </div>
         <div id="ordering">
-          <p className="overline">Customer care</p>
-          <h2 className="editorial">Good to know.</h2>
+          <p className="overline">{site.ordering.label}</p>
+          <h2 className="editorial">{site.ordering.heading}</h2>
           <div className="acc">
-            <details><summary>How do I order?</summary><p>{site.ordering.text}</p></details>
-            <details><summary>Shipping &amp; exchanges</summary><p>{site.shipping.note}</p><p>{site.returns}</p></details>
-            <details><summary>Finding your size</summary><p>Each tee has a size guide on its product page. Compare the measurements with a tee you own to choose your fit.</p></details>
-            <details><summary>How do custom prints work?</summary><p>Choose a base colour and placement, then describe your idea. The studio will confirm artwork, pricing and availability before production.</p><Link className="studio-link" href="/custom/">Open the print studio</Link></details>
+            <details><summary>{site.ordering.question}</summary><p>{site.ordering.text}</p></details>
+            <details><summary>{site.ordering.shippingQuestion}</summary><p>{site.shipping.note}</p><p>{site.returns}</p></details>
+            <details><summary>{site.ordering.fitQuestion}</summary><p>{site.ordering.fitText}</p></details>
+            <details><summary>{site.ordering.customQuestion}</summary><p>{site.ordering.customText}</p><Link className="studio-link" href="/custom/">{site.ordering.customLink}</Link></details>
           </div>
         </div>
       </section>

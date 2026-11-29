@@ -1,13 +1,17 @@
+import type { PrintArt } from "@/lib/types";
+import needleLogo from "@/content/brand/through-needle.svg";
 import { useId } from "react";
 import { contrastOn } from "@/lib/catalog";
 
 const outline = "M138 47 Q200 67 262 47 L324 66 Q334 69 340 80 L390 154 L339 189 L316 159 L320 411 Q264 424 199 418 Q135 425 80 414 L84 159 L61 188 L10 154 L60 79 Q66 68 76 66 Z";
 
-export function TeeArt({ hex, text = "", side = "front" }: { hex: string; text?: string; side?: "front" | "back" }) {
+export function TeeArt({ hex, art = "", side = "front" }: { hex: string; art?: PrintArt; side?: "front" | "back" }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const ink = contrastOn(hex);
   const front = side === "front";
-  const lines = text.split("\n").filter(Boolean);
+  const branded = typeof art !== "string";
+  const lines = branded ? [] : art.split("\n").filter(Boolean);
+  const mark = front ? { x: 220, y: 123, width: 50, height: 25 } : { x: 129, y: 165, width: 142, height: 70 };
   const widest = Math.max(1, ...lines.map(line => Array.from(line).length));
   const typeSize = front ? Math.min(21, 98 / (widest * .68)) : Math.min(44, 172 / (widest * .68));
   const x = front ? 245 : 200;
@@ -24,6 +28,9 @@ export function TeeArt({ hex, text = "", side = "front" }: { hex: string; text?:
         <pattern id={id+"-knit"} width="3" height="3" patternUnits="userSpaceOnUse">
           <path d="M0 1l1 1 1-1" stroke={ink} strokeWidth=".45" opacity=".13" fill="none"/>
         </pattern>
+        {branded && <mask id={id+"-logo"} maskUnits="userSpaceOnUse" {...mark} style={{ maskType: "alpha" }}>
+          <image href={needleLogo.src} {...mark} />
+        </mask>}
         <clipPath id={id+"-cut"}><path d={outline}/></clipPath>
       </defs>
       <g clipPath={`url(#${id}-cut)`}>
@@ -35,7 +42,7 @@ export function TeeArt({ hex, text = "", side = "front" }: { hex: string; text?:
         </g>
         <path d={outline} fill={`url(#${id}-knit)`}/>
         {lines.map((line, i) => <text key={i} x={x} y={y + i * typeSize * .91} textAnchor="middle" fill={ink} fontFamily="Georgia, serif" fontWeight="600" fontSize={typeSize} letterSpacing={front ? 1 : -.7}>{line}</text>)}
-        {!front && text === "KINZA\nNOIR" && <path d="m162 248 84-102m-10 11q22-30 29-13 5 17-29 31-17 9-9 16" fill="none" stroke="#b18c50" strokeWidth="1.7"/>}
+        {branded && <rect {...mark} fill={ink} mask={`url(#${id}-logo)`} />}
       </g>
     </svg>
   );

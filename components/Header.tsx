@@ -6,13 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { useCart } from "./CartProvider";
 import { Icon } from "./Icon";
-import { Monogram } from "./Logo";
-
-const nav = [
-  { href: "/shop/", label: "Shop" },
-  { href: "/custom/", label: "Custom prints" },
-  { href: "/#about", label: "Our story" },
-];
+import Image from "next/image";
+import needleLogo from "@/content/brand/through-needle.svg";
 
 export function Header() {
   const { count, open } = useCart();
@@ -37,11 +32,11 @@ export function Header() {
       {site.announcement && <div className="announce">{site.announcement}</div>}
       <header className={`masthead ${menu ? "menu-open" : ""}`}>
         <div className="masthead__inner container">
-          <Link href="/" className="brand-lockup" aria-label="KINZA NOIR home" onClick={() => setMenu(false)}>
-            <Monogram size={24} /><span>KINZA NOIR</span>
+          <Link href="/" className="brand-lockup" aria-label={`${site.name} home`} onClick={() => setMenu(false)}>
+            <Image src={needleLogo} alt="" unoptimized priority />
           </Link>
           <nav id="site-nav" className="masthead__nav" aria-label="Main">
-            {nav.map(n => <Link key={n.href} href={n.href} onClick={() => setMenu(false)} aria-current={pathname.replace(/\/$/, "") === n.href.replace(/\/$/, "") ? "page" : undefined}>{n.label}</Link>)}
+            {site.navigation.map(n => <Link key={n.href} href={n.href} onClick={() => setMenu(false)} aria-current={pathname.replace(/\/$/, "") === n.href.replace(/\/$/, "") ? "page" : undefined}>{n.label}</Link>)}
           </nav>
           <div className="masthead__actions">
             <button className="bag-link" aria-label={`Open bag, ${count} items`} onClick={() => { setMenu(false); open("bag"); }}>

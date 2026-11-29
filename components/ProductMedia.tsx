@@ -30,7 +30,7 @@ export function ProductMedia({
     );
   }
   const side = index === 0 ? "front" : "back";
-  return <TeeArt hex={color.hex} text={side === "front" ? product.print.front : product.print.back} side={side} />;
+  return <TeeArt hex={color.hex} art={product.print[side]} side={side} />;
 }
 
 export function mediaCount(color: ProductColor) {

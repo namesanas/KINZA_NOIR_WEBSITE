@@ -6,6 +6,11 @@
   "name": "kinza-noir-website",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
+  // Both addresses are Cloudflare "custom domains": the DNS record and certificate are created on deploy.
+  "routes": [
+    { "pattern": "kinzanoir.live", "custom_domain": true },
+    { "pattern": "www.kinzanoir.live", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",

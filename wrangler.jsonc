@@ -12,5 +12,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // Keep the HQ settings typed into the Cloudflare dashboard on every deploy.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }

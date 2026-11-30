@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { cartTotals, formatPrice, getProduct } from "@/lib/catalog";
 import { buildOrderMessage, buildQuoteMessage, makeOrderId, whatsappUrl } from "@/lib/order";
+import { orderPayload, sendToHq } from "@/lib/hq";
 import type { Customer } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { ProductMedia } from "./ProductMedia";
 import { Icon } from "./Icon";
+import { Turnstile } from "./Turnstile";
 
 const DETAILS_KEY = "kinza-noir-details-v1";
 const emptyCustomer: Customer = {
@@ -29,7 +31,11 @@ export function CartDrawer() {
   const lastFocus = useRef<HTMLElement | null>(null);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
-  const [sent, setSent] = useState<{ id: string; url: string } | null>(null);
+  const [sent, setSent] = useState<{ id: string; url: string; saved: boolean } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [botToken, setBotToken] = useState("");
+  const needsBotCheck = site.hq.sendOrdersToHq && Boolean(site.hq.turnstileSiteKey);
   const totals = cartTotals(lines);
   const view = totals.quoteRequired && cart.view === "checkout" ? "bag" : cart.view;
 
@@ -100,16 +106,38 @@ export function CartDrawer() {
     return !first;
   }
 
-  function sendOrder(e: React.FormEvent) {
+  async function sendOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (!validate()) return;
-    const id = makeOrderId();
-    const message = buildOrderMessage(lines, customer, id);
-    const url = whatsappUrl(message);
+    if (sending || !validate()) return;
+    setFormError("");
     const { note: _note, ...keep } = customer;
     localStorage.setItem(DETAILS_KEY, JSON.stringify(keep));
-    window.open(url, "_blank", "noopener");
-    setSent({ id, url });
+    let id = makeOrderId();
+
+    // HQ connection off: straight to WhatsApp, as before.
+    if (!site.hq.sendOrdersToHq) {
+      const url = whatsappUrl(buildOrderMessage(lines, customer, id));
+      window.open(url, "_blank", "noopener");
+      setSent({ id, url, saved: false });
+      cart.setView("sent");
+      return;
+    }
+
+    if (needsBotCheck && !botToken) {
+      setFormError("Please complete the security check above the button.");
+      return;
+    }
+    setSending(true);
+    const r = await sendToHq(orderPayload(lines, customer, id), { turnstile: botToken });
+    setSending(false);
+    if (r.status === "failed") {
+      setFormError(r.message);
+      setBotToken("");
+      return;
+    }
+    if (r.status === "saved") id = r.ref;
+    // The customer taps the WhatsApp button themselves (browsers block pop-ups opened after a wait).
+    setSent({ id, url: whatsappUrl(buildOrderMessage(lines, customer, id)), saved: r.status === "saved" });
     cart.setView("sent");
   }
 
@@ -241,6 +269,12 @@ export function CartDrawer() {
             <Field label="Note (optional)" k="note">
               <input {...field("note")} placeholder="Gift wrap, delivery time…" />
             </Field>
+            {needsBotCheck && <Turnstile siteKey={site.hq.turnstileSiteKey} onToken={setBotToken} />}
+            {formError && (
+              <p className="form__error" role="alert">
+                {formError}
+              </p>
+            )}
           </form>
         )}
 
@@ -250,12 +284,14 @@ export function CartDrawer() {
               <Icon name="check" />
             </div>
             <p className="eyebrow">Order {sent.id}</p>
-            <h3 className="sent__title">Send your order in the chat.</h3>
+            <h3 className="sent__title">{sent.saved ? "We've got your order." : "Send your order in the chat."}</h3>
             <p className="muted">
-              We've written your order out in WhatsApp. Send it and we'll reply to sort payment and shipping.
+              {sent.saved
+                ? "Now send it to us on WhatsApp so we can confirm payment and shipping. Your order is written out for you."
+                : "We've written your order out in WhatsApp. Send it and we'll reply to sort payment and shipping."}
             </p>
-            <a className="btn btn--ghost" href={sent.url} target="_blank" rel="noopener">
-              Reopen order on WhatsApp
+            <a className={`btn ${sent.saved ? "btn--wa" : "btn--ghost"}`} href={sent.url} target="_blank" rel="noopener">
+              <Icon name="whatsapp" /> {sent.saved ? "Send on WhatsApp" : "Reopen order on WhatsApp"}
             </a>
             <button className="btn btn--dark" onClick={finish}>
               Sent it. Clear my bag
@@ -298,8 +334,8 @@ export function CartDrawer() {
                     Continue to checkout
                   </button>
                 ) : (
-                  <button key="submit-order" className="btn btn--wa btn--block" type="submit" form="checkout">
-                    <Icon name="whatsapp" /> Send order on WhatsApp
+                  <button key="submit-order" className="btn btn--wa btn--block" type="submit" form="checkout" disabled={sending} aria-busy={sending}>
+                    <Icon name="whatsapp" /> {sending ? "Placing your order…" : site.hq.sendOrdersToHq ? "Place order" : "Send order on WhatsApp"}
                   </button>
                 )}
               </>

@@ -103,6 +103,16 @@ export const site = {
     note: "Dispatched in 2–4 working days after we confirm your order on WhatsApp. Delivery anywhere in India.", // ← PLACEHOLDER
   },
 
+  /* KINZA HQ connection. When on, every checkout is also saved to HQ's
+     "Website orders" inbox (with the same order number as the WhatsApp
+     message). If HQ can't be reached, ordering still works on WhatsApp. */
+  hq: {
+    sendOrdersToHq: true,
+    // Cloudflare Turnstile *site* key (public). Leave "" until you create one:
+    // Cloudflare → Turnstile → Add widget → kinzanoir.live.
+    turnstileSiteKey: "",
+  },
+
   /* Shown as choices at checkout and written into the WhatsApp message. */
   payments: ["UPI (we'll send details on WhatsApp)", "Cash on delivery"], // ← PLACEHOLDER
 

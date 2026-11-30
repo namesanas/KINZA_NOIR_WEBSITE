@@ -1,6 +1,16 @@
-// Cloudflare deploy config: serves the static site that `npm run build` writes to /out.
+// Cloudflare deploy config.
+// • The static site that `npm run build` writes to /out is served as-is.
+// • worker/index.ts handles /api/* (orders → KINZA HQ). Its settings are listed
+//   at the top of that file and are set in the Cloudflare dashboard, not here.
 {
   "name": "kinza-noir-website",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./out", "not_found_handling": "404-page" }
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
 }

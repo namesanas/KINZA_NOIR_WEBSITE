@@ -894,6 +894,21 @@ ol {
   color: var(--danger);
   animation: rise-sm 0.3s var(--ease);
 }
+.form__error {
+  font-size: 14px;
+  color: var(--danger);
+  padding: 10px 12px;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+  animation: rise-sm 0.3s var(--ease);
+}
+.turnstile {
+  min-height: 65px;
+}
+.btn[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
 .pay {
   border: 0;
   padding: 0;

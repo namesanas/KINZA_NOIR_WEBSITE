@@ -5,7 +5,7 @@ import type { CartLine, Customer } from "./types";
 export function makeOrderId(date = new Date()) {
   const p = (n: number) => String(n).padStart(2, "0");
   const stamp = `${String(date.getFullYear()).slice(2)}${p(date.getMonth() + 1)}${p(date.getDate())}`;
-  const rand = Math.floor(1000 + Math.random() * 9000);
+  const rand = Math.floor(100000 + Math.random() * 900000);
   return `KN-${stamp}-${rand}`;
 }
 

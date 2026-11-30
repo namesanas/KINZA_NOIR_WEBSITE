@@ -10,6 +10,7 @@ Make day-to-day store changes in this folder.
 | Replace product photos or the homepage campaign image | [images/](images/) |
 | Change the homepage, lookbook caption, custom studio, navigation, footer, FAQs or announcement | [site.ts](site.ts) |
 | Update WhatsApp, the marketing contact, payment methods, shipping fees, exchange policy or size chart | [site.ts](site.ts) |
+| Turn sending orders to KINZA HQ on or off, or set the Turnstile (bot check) key | [site.ts](site.ts) → `hq` |
 | Change the storefront colour palette, font families or animation timing | [theme.css](theme.css) |
 | Update the master needle logo | [brand/through-needle.svg](brand/through-needle.svg) |
 

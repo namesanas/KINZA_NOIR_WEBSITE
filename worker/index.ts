@@ -2,8 +2,8 @@
  * KINZA NOIR website server (Cloudflare Worker).
  *
  * Serves the static site from /out, and handles one private endpoint:
- *   POST /api/order  (multipart: "payload" JSON + up to 5 "artwork" files)
- * It checks Cloudflare Turnstile (bot check), uploads artwork to HQ's private
+ *   POST /api/order  (multipart: "payload" JSON + up to 10 "artwork" files)
+ * It checks Cloudflare Turnstile (bot check), uploads up to 10 design files to HQ's private
  * storage and hands the order to HQ's `receive_web_order`. The HQ key never
  * reaches the browser.
  *
@@ -24,7 +24,7 @@ export interface Env {
   TURNSTILE_SECRET_KEY?: string;
 }
 
-const MAX_FILES = 5;
+const MAX_FILES = 10;
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const ARTWORK_TYPES: Record<string, string> = {
   "image/png": "png",

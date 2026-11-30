@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { studioImage, type PrintArea, type StudioGarment, type StudioSide } from "@/content/studio";
-import { LINE_H, fontById, graphicById, layerSize, overflows, pxPerCm, type Layer } from "@/lib/studio";
+import { LINE_H, curvedLayout, fontById, graphicById, isCurved, layerSize, overflows, pxPerCm, type Layer } from "@/lib/studio";
 
 type Drag =
   | { mode: "move"; id: string; start: { x: number; y: number }; orig: { x: number; y: number } }
@@ -160,6 +160,28 @@ function LayerView({ layer: l, area: a, onPointerDown }: { layer: Layer; area: P
       <svg x={-W / 2} y={-H / 2} width={W} height={H} viewBox={g.viewBox.join(" ")} color={l.color} overflow="visible">
         <g {...strokeAttrs} dangerouslySetInnerHTML={{ __html: g.body }} />
       </svg>
+    );
+  } else if (isCurved(l)) {
+    const px = l.size * k;
+    const f = fontById(l.font);
+    body = (
+      <g
+        fontFamily={f.css}
+        fontWeight={f.weight}
+        fontStyle={l.italic ? "italic" : "normal"}
+        fontSize={px}
+        fill={l.color}
+        stroke={l.outline ?? undefined}
+        strokeWidth={l.outline ? Math.max(0.6, px * 0.08) : undefined}
+        paintOrder="stroke"
+        strokeLinejoin="round"
+      >
+        {curvedLayout(l).glyphs.map((g, i) => (
+          <text key={i} textAnchor="middle" transform={`translate(${g.x * k} ${g.y * k}) rotate(${g.rot})`}>
+            {g.ch}
+          </text>
+        ))}
+      </g>
     );
   } else {
     const px = l.size * k;

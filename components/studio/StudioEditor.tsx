@@ -353,7 +353,7 @@ export function StudioEditor() {
               </p>
             )}
 
-            {sel ? <LayerProps layer={sel} onChange={update} onRemove={() => remove(sel.id)} onDuplicate={() => duplicate(sel)} areaW={garment.areas.find((a) => a.id === sel.areaId)!.cmW} /> : layers.length > 0 && <p className="muted small">Tap something on the garment to edit it. Drag to move, use the corners to resize and the round handle to rotate.</p>}
+            {sel ? <LayerProps layer={sel} onChange={update} onRemove={() => remove(sel.id)} onDuplicate={() => duplicate(sel)} areaW={garment.areas.find((a) => a.id === sel.areaId)!.cmW} areaH={garment.areas.find((a) => a.id === sel.areaId)!.cmH} /> : layers.length > 0 && <p className="muted small">Tap something on the garment to edit it. Drag to move, use the corners to resize and the round handle to rotate.</p>}
 
             {layers.length > 0 && (
               <>
@@ -434,7 +434,7 @@ function labelOf(l: Layer) {
   return GRAPHICS.find((g) => g.id === l.graphic)?.name ?? "Graphic";
 }
 
-function LayerProps({ layer: l, onChange, onRemove, onDuplicate, areaW }: { layer: Layer; onChange: (l: Layer) => void; onRemove: () => void; onDuplicate: () => void; areaW: number }) {
+function LayerProps({ layer: l, onChange, onRemove, onDuplicate, areaW, areaH }: { layer: Layer; onChange: (l: Layer) => void; onRemove: () => void; onDuplicate: () => void; areaW: number; areaH: number }) {
   const { w, h } = layerSize(l);
   return (
     <div className="props">
@@ -444,7 +444,7 @@ function LayerProps({ layer: l, onChange, onRemove, onDuplicate, areaW }: { laye
           {w.toFixed(1)} × {h.toFixed(1)} cm
         </span>
       </div>
-      {l.kind === "text" && <TextProps l={l} onChange={onChange} />}
+      {l.kind === "text" && <TextProps l={l} onChange={onChange} areaW={areaW} areaH={areaH} />}
       {l.kind === "graphic" && <InkPicker value={l.color} onChange={(color) => onChange({ ...(l as GraphicLayer), color })} />}
       {l.kind === "image" && <ImageInfo l={l} />}
       <div className="props__row">
@@ -474,7 +474,14 @@ function LayerProps({ layer: l, onChange, onRemove, onDuplicate, areaW }: { laye
   );
 }
 
-function TextProps({ l, onChange }: { l: TextLayer; onChange: (l: Layer) => void }) {
+/** Shrink text so it fits inside the print area (curving a long line makes a big arc). */
+function fitText(l: TextLayer, areaW: number, areaH: number, centre = false): TextLayer {
+  const { w, h } = layerSize(l);
+  const f = Math.min(1, (areaW * 0.92) / w, (areaH * 0.92) / h);
+  return { ...l, size: Math.max(0.4, +(l.size * f).toFixed(2)), ...(centre ? { x: 0, y: 0 } : {}) };
+}
+
+function TextProps({ l, onChange, areaW, areaH }: { l: TextLayer; onChange: (l: Layer) => void; areaW: number; areaH: number }) {
   return (
     <>
       <div className="field">
@@ -496,6 +503,27 @@ function TextProps({ l, onChange }: { l: TextLayer; onChange: (l: Layer) => void
           Spacing
           <input type="range" min={-0.05} max={0.4} step={0.01} value={l.spacing} onChange={(e) => onChange({ ...l, spacing: +e.target.value })} />
         </label>
+      </div>
+      <div className="curve">
+        <label>
+          Curve <span className="muted">{l.curve ? `${Math.abs(l.curve)}° ${l.curve > 0 ? "arch" : "smile"}` : "straight"}</span>
+          <input type="range" min={-360} max={360} step={5} value={l.curve ?? 0} onChange={(e) => onChange(fitText({ ...l, curve: +e.target.value }, areaW, areaH))} />
+        </label>
+        <div className="curve__presets" role="group" aria-label="Curve presets">
+          {(
+            [
+              [0, "Straight"],
+              [120, "Arch ∩"],
+              [180, "Half circle"],
+              [-120, "Smile ∪"],
+              [355, "Circle"],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} type="button" className={(l.curve ?? 0) === v ? "is-on" : ""} aria-pressed={(l.curve ?? 0) === v} onClick={() => onChange(fitText({ ...l, curve: v }, areaW, areaH, true))}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <InkPicker value={l.color} onChange={(color) => onChange({ ...l, color })} />
       <div className="props__row props__row--checks">

@@ -25,6 +25,8 @@ export type TextLayer = Base & {
   outline: string | null;
   spacing: number;
   italic: boolean;
+  /** arc in degrees: 0 = straight, + = arch (∩), − = smile (∪); 180 = semi-circle */
+  curve?: number;
 };
 export type ImageLayer = Base & {
   kind: "image";
@@ -135,10 +137,50 @@ export const fontById = (id: string) => studio.fonts.find((f) => f.id === id) ??
 export const fontCss = (l: TextLayer, px: number) => `${l.italic ? "italic " : ""}${fontById(l.font).weight} ${px}px ${fontById(l.font).css}`;
 export const LINE_H = 1.12;
 
+export type Glyph = { ch: string; x: number; y: number; rot: number };
+
+/** Curved text: each letter's position (cm, from the layer centre) and rotation (deg), plus the box size. */
+export function curvedLayout(l: TextLayer): { w: number; h: number; glyphs: Glyph[] } {
+  const text = l.text.replace(/\s*\n\s*/g, " ");
+  const chars = [...text];
+  let adv: number[];
+  if (typeof document === "undefined") adv = chars.map(() => l.size * 0.6);
+  else {
+    measureCtx ??= document.createElement("canvas").getContext("2d");
+    measureCtx!.font = fontCss(l, 100);
+    adv = chars.map((ch) => (measureCtx!.measureText(ch).width / 100) * l.size + l.spacing * l.size);
+  }
+  const total = Math.max(0.01, adv.reduce((a, b) => a + b, 0));
+  const theta = (Math.min(Math.abs(l.curve ?? 0), 359) * Math.PI) / 180;
+  const R = total / theta;
+  const half = theta / 2;
+  const asc = l.size * 0.74;
+  const desc = l.size * 0.24;
+  const chord = half >= Math.PI / 2 ? 2 * R : 2 * R * Math.sin(half);
+  const sag = R * (1 - Math.cos(half));
+  const w = chord + l.size * 0.9;
+  const h = sag + asc + desc;
+  const up = (l.curve ?? 0) > 0;
+  const apexY = up ? -h / 2 + asc : h / 2 - desc;
+  const cy = up ? apexY + R : apexY - R;
+  let s = 0;
+  const glyphs = chars.map((ch, i) => {
+    const phi = (s + adv[i] / 2) / R - half;
+    s += adv[i];
+    return { ch, x: R * Math.sin(phi), y: up ? cy - R * Math.cos(phi) : cy + R * Math.cos(phi), rot: ((up ? phi : -phi) * 180) / Math.PI };
+  });
+  return { w, h, glyphs };
+}
+export const isCurved = (l: Layer): l is TextLayer & { curve: number } => l.kind === "text" && Math.abs(l.curve ?? 0) >= 1;
+
 /** Size of a layer in cm (width, height), before rotation. */
 export function layerSize(l: Layer): { w: number; h: number } {
   if (l.kind === "image") return { w: l.w, h: (l.w * l.natH) / l.natW };
   if (l.kind === "graphic") return { w: l.w, h: l.w * graphicAspect(l.graphic) };
+  if (isCurved(l)) {
+    const { w, h } = curvedLayout(l);
+    return { w, h };
+  }
   const lines = l.text.split("\n");
   if (typeof document === "undefined") return { w: l.size * 0.6 * Math.max(...lines.map((s) => s.length)), h: l.size * LINE_H * lines.length };
   measureCtx ??= document.createElement("canvas").getContext("2d");

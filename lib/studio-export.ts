@@ -4,7 +4,7 @@
  *  • a print file per used area: transparent PNG at real size for DTF production
  */
 import { studioImage, type PrintArea, type StudioGarment, type StudioSide } from "@/content/studio";
-import { LINE_H, fontCss, graphicDataUrl, layerSize, pxPerCm, type Layer } from "./studio";
+import { LINE_H, curvedLayout, fontCss, graphicDataUrl, isCurved, layerSize, pxPerCm, type Layer } from "./studio";
 
 const imgCache = new Map<string, Promise<HTMLImageElement>>();
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -35,6 +35,26 @@ async function drawLayer(ctx: CanvasRenderingContext2D, l: Layer, pxCm: number) 
     ctx.drawImage(await loadImage(l.src), -W / 2, -H / 2, W, H);
   } else if (l.kind === "graphic") {
     ctx.drawImage(await loadImage(graphicDataUrl(l.graphic, l.color)), -W / 2, -H / 2, W, H);
+  } else if (isCurved(l)) {
+    // curved text: letter by letter along the arc (same layout as the on-screen preview)
+    const px = l.size * pxCm;
+    ctx.font = fontCss(l, px);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (const g of curvedLayout(l).glyphs) {
+      ctx.save();
+      ctx.translate(g.x * pxCm, g.y * pxCm);
+      ctx.rotate((g.rot * Math.PI) / 180);
+      if (l.outline) {
+        ctx.lineWidth = Math.max(1, px * 0.08);
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = l.outline;
+        ctx.strokeText(g.ch, 0, 0);
+      }
+      ctx.fillStyle = l.color;
+      ctx.fillText(g.ch, 0, 0);
+      ctx.restore();
+    }
   } else {
     const px = l.size * pxCm;
     ctx.font = fontCss(l, px);

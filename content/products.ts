@@ -13,16 +13,23 @@
    so the shop always looks finished.
    ────────────────────────────────────────────────────────────────────────── */
 
+import { printCollection } from "./print-collection";
 import type { Product } from "@/lib/types";
 
 /* Categories: the name must match `category` on each product. */
 export const categories = [
+  { name: "Hoodies", description: "Pullover hoodies with a custom front print." },
+  { name: "T-shirts", description: "Classic crewneck tees." },
+  { name: "Varsity", description: "Contrast-sleeve varsity jackets." },
+  { name: "Sweatshirts", description: "Long-sleeve crewneck sweatshirts." },
+  { name: "Polos", description: "Collared tees with small chest prints." },
   { name: "Oversized", description: "Room to breathe. Dropped shoulders, boxy all the way down." },
   { name: "Graphic", description: "Say it without saying it. Loud prints, inside jokes." },
   { name: "Essentials", description: "The quiet ones. You'll wear them more than anything else." },
 ];
 
 export const products: Product[] = [
+  ...printCollection,
   {
     slug: "through-needle-tee",
     name: "Through-Needle Tee",
@@ -30,7 +37,6 @@ export const products: Product[] = [
     price: 1199, // ← PLACEHOLDER
     compareAtPrice: 1499, // optional "was" price; delete the line to hide it
     badge: "Signature",
-    featured: true,
     description:
       "Our signature piece. The KINZA NOIR wordmark with a single needle stitching both words together, on a heavyweight oversized tee.",
     details: ["240 GSM cotton", "Oversized, dropped shoulder", "Puff print on chest, large print on back"],
@@ -47,7 +53,6 @@ export const products: Product[] = [
     name: "Running Stitch Tee",
     category: "Graphic",
     price: 999, // ← PLACEHOLDER
-    featured: true,
     description: "NOIR drawn in a dashed running stitch, as if it's still being sewn. Subtle up close, bold from across the room.",
     details: ["220 GSM cotton", "Relaxed oversized fit", "Screen print"],
     sizes: ["S", "M", "L", "XL"],
@@ -63,7 +68,6 @@ export const products: Product[] = [
     name: "Monogram Heavyweight Tee",
     category: "Essentials",
     price: 899, // ← PLACEHOLDER
-    featured: true,
     description: "The signature needle mark, stitched small on the chest. The tee you'll reach for every day.",
     details: ["240 GSM cotton", "Boxy fit", "Embroidered chest monogram"],
     sizes: ["S", "M", "L", "XL", "XXL"],
@@ -81,7 +85,6 @@ export const products: Product[] = [
     category: "Graphic",
     price: 1099, // ← PLACEHOLDER
     badge: "New",
-    featured: true,
     description: "For everyone whose brain only boots up after midnight. A loading bar on the back that never quite finishes.",
     details: ["220 GSM cotton", "Oversized fit", "Front and back print"],
     sizes: ["M", "L", "XL"],

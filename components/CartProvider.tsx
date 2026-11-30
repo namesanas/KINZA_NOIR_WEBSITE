@@ -46,7 +46,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const add = useCallback((line: CartLine) => {
     setLines((prev) => {
-      const i = prev.findIndex((l) => l.slug === line.slug && l.color === line.color && l.size === line.size);
+      const i = prev.findIndex((l) => l.slug === line.slug && l.color === line.color && l.size === line.size && l.printText === line.printText);
       if (i === -1) return [...prev, line];
       const next = [...prev];
       next[i] = { ...next[i], qty: Math.min(next[i].qty + line.qty, 10) };

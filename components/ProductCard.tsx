@@ -17,7 +17,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       </div>
       <div className="product-card__category">{product.category}</div>
       <h3>{product.name}</h3>
-      <p className="price"><span>{formatPrice(product.price)}</span>{product.compareAtPrice && <s className="price__was">{formatPrice(product.compareAtPrice)}</s>}</p>
+      <p className="price"><span>{product.price === null ? "Price on request" : formatPrice(product.price)}</span>{product.compareAtPrice && <s className="price__was">{formatPrice(product.compareAtPrice)}</s>}</p>
       <p className="product-colours"><span className="dots" aria-hidden="true">{product.colors.map(c => <i key={c.name} style={{ backgroundColor: c.hex }} />)}</span>{product.colors.map(c => c.name).join(" / ")}</p>
     </Link>
   );

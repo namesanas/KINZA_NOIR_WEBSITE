@@ -28,9 +28,9 @@ export default function Home() {
       <section className="section container" aria-labelledby="edit-title">
         <header className="section-head">
           <div><p className="overline">{site.collection.kicker}</p><h2 className="editorial" id="edit-title">{site.collection.title}</h2></div>
-          <Link className="studio-link" href="/shop/">View all {products.length} tees</Link>
+          <Link className="studio-link" href="/shop/">View all {products.length} pieces</Link>
         </header>
-        <ul className="grid">
+        <ul className="grid grid--collection">
           {featured.map((product, i) => (
             <Reveal as="li" key={product.slug} delay={i * 55}><ProductCard product={product} /></Reveal>
           ))}

@@ -9,11 +9,21 @@ export type ProductColor = {
 
 export type PrintArt = string | { logo: true };
 
+export type CustomPrint = {
+  text: string;
+  motif: "metro" | "flower" | "pennant" | "orbit" | "rally" | "moth";
+  ink: string;
+  x: number;
+  y: number;
+  width: number;
+};
+
 export type Product = {
+  customPrint?: CustomPrint;
   slug: string;
   name: string;
   category: string;
-  price: number;
+  price: number | null;
   compareAtPrice?: number;
   badge?: string;
   featured?: boolean;
@@ -28,6 +38,7 @@ export type Product = {
 };
 
 export type CartLine = {
+  printText?: string;
   slug: string;
   color: string;
   size: string;

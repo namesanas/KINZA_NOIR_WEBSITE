@@ -4,7 +4,8 @@ Make day-to-day store changes in this folder.
 
 | What you want to change | Where to edit |
 | --- | --- |
-| Add a listing, set a price, change colours or sizes, mark stock sold out | [products.ts](products.ts) |
+| Edit customisable garments, default wording, artwork colour, placement or quote pricing | [print-collection.ts](print-collection.ts) |
+| Add a Drop 01 listing, set a price, change colours or sizes, mark stock sold out | [products.ts](products.ts) |
 | Change category filters, featured products or their display order | [products.ts](products.ts) |
 | Replace product photos or the homepage campaign image | [images/](images/) |
 | Change the homepage, lookbook caption, custom studio, navigation, footer, FAQs or announcement | [site.ts](site.ts) |
@@ -33,6 +34,12 @@ Copy one object inside the `products` array in `products.ts`, or paste the examp
 ```
 
 Use an existing category or add it to the categories array in the same file. The shop, product page and bag use the same listing. Set `featured: true` for the homepage. For temporary stock changes, use `soldOutSizes: ["M"]` or `soldOut: true`. For a branded print, use `{ logo: true }` as the front or back artwork.
+
+## Edit a personalised garment
+
+The six studio mockups and their default inscriptions are listed in `print-collection.ts`. Set `customPrint.text` to your sample wording (up to 28 characters). Customers can change it on the product page. The selected motif, word placement and ink colour are shared by the collection, product and bag previews. The available motifs are `metro`, `flower`, `pennant`, `orbit`, `rally` and `moth`.
+
+Keep a blank front-facing garment photo in `images/collection/`. Use a 4:5 crop. On an 800 × 1000 canvas, `x` and `y` set the print centre and `width` scales the design. Additional photos can show other views. Set `price: null` to collect size requests and send the whole bag for a WhatsApp quote. Enter a rupee price once confirmed to enable ordinary checkout. Use the sizes your supplier can fulfil.
 
 ## Use your own photos
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { cartTotals, formatPrice, getProduct } from "@/lib/catalog";
-import { buildOrderMessage, makeOrderId, whatsappUrl } from "@/lib/order";
+import { buildOrderMessage, buildQuoteMessage, makeOrderId, whatsappUrl } from "@/lib/order";
 import type { Customer } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { ProductMedia } from "./ProductMedia";
@@ -23,7 +23,7 @@ const emptyCustomer: Customer = {
 
 export function CartDrawer() {
   const cart = useCart();
-  const { lines, isOpen, view } = cart;
+  const { lines, isOpen } = cart;
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
@@ -31,6 +31,7 @@ export function CartDrawer() {
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
   const [sent, setSent] = useState<{ id: string; url: string } | null>(null);
   const totals = cartTotals(lines);
+  const view = totals.quoteRequired && cart.view === "checkout" ? "bag" : cart.view;
 
   // Remember the customer's details in this browser for next time.
   useEffect(() => {
@@ -89,7 +90,7 @@ export function CartDrawer() {
   function validate() {
     const er: typeof errors = {};
     if (customer.name.trim().length < 2) er.name = "Please enter your name.";
-    if (customer.phone.replace(/\D/g, "").length < 10) er.phone = "Enter a 10-digit mobile number.";
+    if (!/^(?:91)?\d{10}$/.test(customer.phone.replace(/[\s()+-]/g, ""))) er.phone = "Enter a 10-digit mobile number.";
     if (customer.address.trim().length < 8) er.address = "Please enter your full address.";
     if (customer.city.trim().length < 2) er.city = "Enter your city.";
     if (!/^\d{6}$/.test(customer.pincode.trim())) er.pincode = "PIN code is 6 digits.";
@@ -103,7 +104,8 @@ export function CartDrawer() {
     e.preventDefault();
     if (!validate()) return;
     const id = makeOrderId();
-    const url = whatsappUrl(buildOrderMessage(lines, customer, id));
+    const message = buildOrderMessage(lines, customer, id);
+    const url = whatsappUrl(message);
     const { note: _note, ...keep } = customer;
     localStorage.setItem(DETAILS_KEY, JSON.stringify(keep));
     window.open(url, "_blank", "noopener");
@@ -153,9 +155,9 @@ export function CartDrawer() {
             {lines.length === 0 ? (
               <div className="empty">
                 <p className="empty__title">Nothing in here yet.</p>
-                <p className="muted">Drop 01 is printed in tiny batches. Don't sleep on it.</p>
+                <p className="muted">Choose a piece, then pick your colour and size.</p>
                 <Link href="/shop/" className="btn btn--dark" onClick={cart.close}>
-                  Shop Drop 01
+                  Shop the collection
                 </Link>
               </div>
             ) : (
@@ -165,9 +167,9 @@ export function CartDrawer() {
                   if (!p) return null;
                   const color = p.colors.find((c) => c.name === l.color) ?? p.colors[0];
                   return (
-                    <li className="line" key={`${l.slug}-${l.color}-${l.size}`}>
+                    <li className="line" key={JSON.stringify([l.slug, l.color, l.size, l.printText])}>
                       <Link href={`/product/${p.slug}/`} className="line__media" onClick={cart.close}>
-                        <ProductMedia product={p} color={color} sizes="96px" />
+                        <ProductMedia product={p} color={color} sizes="96px" printText={l.printText} />
                       </Link>
                       <div className="line__info">
                         <Link href={`/product/${p.slug}/`} className="line__name" onClick={cart.close}>
@@ -176,6 +178,7 @@ export function CartDrawer() {
                         <p className="line__meta">
                           {l.color} · {l.size}
                         </p>
+                        {l.printText && <p className="line__meta line__print">Print: {l.printText}</p>}
                         <div className="line__row">
                           <div className="qty" role="group" aria-label={`Quantity for ${p.name}`}>
                             <button onClick={() => cart.setQty(i, l.qty - 1)} disabled={l.qty <= 1} aria-label="Decrease">
@@ -186,7 +189,7 @@ export function CartDrawer() {
                               <Icon name="plus" />
                             </button>
                           </div>
-                          <span className="line__price">{formatPrice(p.price * l.qty)}</span>
+                          <span className="line__price">{p.price === null ? "Price on request" : formatPrice(p.price * l.qty)}</span>
                         </div>
                         <button className="link-btn" onClick={() => cart.remove(i)}>
                           Remove
@@ -247,12 +250,12 @@ export function CartDrawer() {
               <Icon name="check" />
             </div>
             <p className="eyebrow">Order {sent.id}</p>
-            <h3 className="sent__title">Hit send in WhatsApp and it's yours.</h3>
+            <h3 className="sent__title">Send your order in the chat.</h3>
             <p className="muted">
               We've written your order out in WhatsApp. Send it and we'll reply to sort payment and shipping.
             </p>
             <a className="btn btn--ghost" href={sent.url} target="_blank" rel="noopener">
-              WhatsApp didn't open? Try again
+              Reopen order on WhatsApp
             </a>
             <button className="btn btn--dark" onClick={finish}>
               Sent it. Clear my bag
@@ -262,33 +265,44 @@ export function CartDrawer() {
 
         {view !== "sent" && lines.length > 0 && (
           <footer className="drawer__foot">
-            <dl className="totals">
-              <div>
-                <dt>Subtotal</dt>
-                <dd>{formatPrice(totals.subtotal)}</dd>
-              </div>
-              <div>
-                <dt>Shipping</dt>
-                <dd>{totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd>
-              </div>
-              <div className="totals__grand">
-                <dt>Total</dt>
-                <dd>{formatPrice(totals.total)}</dd>
-              </div>
-            </dl>
-            {site.shipping.freeAbove > 0 && totals.shipping > 0 && (
-              <p className="hint">
-                Add {formatPrice(site.shipping.freeAbove - totals.subtotal)} more for free shipping.
-              </p>
-            )}
-            {view === "bag" ? (
-              <button className="btn btn--dark btn--block" onClick={() => cart.setView("checkout")}>
-                Continue <Icon name="arrow-right" />
-              </button>
+            {totals.quoteRequired ? (
+              <>
+                <p className="small muted">The studio will confirm availability, pricing and shipping for your whole bag.</p>
+                <a className="btn btn--wa btn--block" href={whatsappUrl(buildQuoteMessage(lines))} target="_blank" rel="noopener">
+                  <Icon name="whatsapp" /> Request a quote on WhatsApp
+                </a>
+              </>
             ) : (
-              <button className="btn btn--wa btn--block" type="submit" form="checkout">
-                <Icon name="whatsapp" /> Send order on WhatsApp
-              </button>
+              <>
+                <dl className="totals">
+                  <div>
+                    <dt>Subtotal</dt>
+                    <dd>{formatPrice(totals.subtotal)}</dd>
+                  </div>
+                  <div>
+                    <dt>Shipping</dt>
+                    <dd>{totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd>
+                  </div>
+                  <div className="totals__grand">
+                    <dt>Total</dt>
+                    <dd>{formatPrice(totals.total)}</dd>
+                  </div>
+                </dl>
+                {site.shipping.freeAbove > 0 && totals.shipping > 0 && (
+                  <p className="hint">
+                    Add {formatPrice(site.shipping.freeAbove - totals.subtotal)} more for free shipping.
+                  </p>
+                )}
+                {view === "bag" ? (
+                  <button key="continue" type="button" className="btn btn--dark btn--block" onClick={event => { event.preventDefault(); cart.setView("checkout"); }}>
+                    Continue to checkout
+                  </button>
+                ) : (
+                  <button key="submit-order" className="btn btn--wa btn--block" type="submit" form="checkout">
+                    <Icon name="whatsapp" /> Send order on WhatsApp
+                  </button>
+                )}
+              </>
             )}
           </footer>
         )}

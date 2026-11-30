@@ -7,11 +7,23 @@ export type ProductColor = {
   images?: (StaticImageData | string)[];
 };
 
+export type PrintArt = string | { logo: true };
+
+export type CustomPrint = {
+  text: string;
+  motif: "metro" | "flower" | "pennant" | "orbit" | "rally" | "moth";
+  ink: string;
+  x: number;
+  y: number;
+  width: number;
+};
+
 export type Product = {
+  customPrint?: CustomPrint;
   slug: string;
   name: string;
   category: string;
-  price: number;
+  price: number | null;
   compareAtPrice?: number;
   badge?: string;
   featured?: boolean;
@@ -21,11 +33,12 @@ export type Product = {
   sizes: string[];
   soldOutSizes?: string[];
   colors: ProductColor[];
-  /** Text drawn on the tee illustration when there are no photos. Use \n for new lines. */
-  print: { front?: string; back?: string };
+  /** Text or the shared needle artwork drawn when a colour has no photos. */
+  print: { front?: PrintArt; back?: PrintArt };
 };
 
 export type CartLine = {
+  printText?: string;
   slug: string;
   color: string;
   size: string;

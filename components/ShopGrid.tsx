@@ -24,8 +24,12 @@ export function ShopGrid() {
 
   const list = useMemo(() => {
     const filtered = cat === "All" ? products : products.filter((p) => p.category === cat);
-    if (sort === "low") return [...filtered].sort((a, b) => a.price - b.price);
-    if (sort === "high") return [...filtered].sort((a, b) => b.price - a.price);
+    if (sort !== "featured") {
+      return [...filtered].sort((a, b) => {
+        if (a.price === null || b.price === null) return Number(a.price === null) - Number(b.price === null);
+        return sort === "low" ? a.price - b.price : b.price - a.price;
+      });
+    }
     return filtered;
   }, [cat, sort]);
 

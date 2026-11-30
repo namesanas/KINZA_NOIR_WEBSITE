@@ -1,0 +1,28 @@
+/* Shared storefront colours, typefaces and motion timing. */
+:root {
+  --noir: #201d19;
+  --noir-2: #1c1714;
+  --oxblood: #632435;
+  --oxblood-2: #551721;
+  --oxblood-3: #7b3245;
+  --gold: #b69564;
+  --gold-2: #e0bf80;
+  --bone: #f8f5ef;
+  --paper: #fffdf9;
+  --sand: #e8e2d8;
+  --sand-2: #eeeae2;
+  --line: #dcd6cb;
+  --line-dark: #2e2622;
+  --ink: var(--noir);
+  --muted: #655d54;
+  --muted-light: #b3a89a;
+  --danger: #a3322a;
+  --radius: 4px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --header-h: 76px;
+  --font-body: "Inter Variable", Arial, sans-serif;
+  --font-display: "Syne Variable", Arial, sans-serif;
+  --font-serif: "Cormorant Garamond Variable", Georgia, serif;
+  --campaign-paper: #eee8dd;
+  --footer-background: #26221f;
+}

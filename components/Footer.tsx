@@ -1,52 +1,35 @@
 import Link from "next/link";
 import { site } from "@/content/site";
+import { whatsappUrl } from "@/lib/order";
 import { Icon } from "./Icon";
-import { Monogram, Wordmark } from "./Logo";
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const { footer, marketing } = site;
   return (
     <footer className="footer">
-      <div className="container footer__grid">
-        <div className="footer__brand">
-          <Monogram size={34} />
-          <p className="footer__tag">{site.tagline}</p>
-          <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noopener" className="btn btn--accent btn--sm">
-            <Icon name="whatsapp" size={18} /> Message us
-          </a>
-        </div>
-        <nav className="footer__col" aria-label="Shop">
-          <h3>Shop</h3>
-          <Link href="/shop/">All products</Link>
-          <Link href="/#ordering">Ordering</Link>
-          <Link href="/#about">Our story</Link>
-        </nav>
-        <div className="footer__col">
-          <h3>Help</h3>
-          <p>{site.shipping.note}</p>
-          <p>{site.returns}</p>
-        </div>
-        <div className="footer__col">
-          <h3>Follow</h3>
-          {site.social.instagram && (
-            <a href={site.social.instagram} target="_blank" rel="noopener" className="footer__link">
-              <Icon name="instagram" size={18} /> Instagram
+      <div className="container">
+        <div className="footer__contacts">
+          <h2>{footer.heading}</h2>
+          <div className="footer__contact">
+            <h3>{footer.orderLabel}</h3>
+            <a href={whatsappUrl()} target="_blank" rel="noopener">
+              <Icon name="whatsapp" size={19} />{footer.orderLink}
             </a>
-          )}
-          <a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noopener" className="footer__link">
-            <Icon name="whatsapp" size={18} /> WhatsApp
-          </a>
-          {site.social.email && <a href={`mailto:${site.social.email}`}>{site.social.email}</a>}
+          </div>
+          <div className="footer__contact">
+            <h3>{footer.marketingLabel}</h3>
+            <a href={`mailto:${marketing.email}`}>{marketing.email}</a>
+            <p>{marketing.name} · {marketing.role}</p>
+          </div>
         </div>
-      </div>
-      <div className="container footer__giant" aria-hidden="true">
-        <Wordmark size="clamp(64px, 15vw, 220px)" />
-      </div>
-      <div className="container footer__base">
-        <span>
-          © {year} {site.name}
-        </span>
-        <span>Original designs · Small batches</span>
+        <div className="footer__base">
+          <small>© {new Date().getFullYear()} {site.name}</small>
+          <nav aria-label="Footer">
+            {site.navigation.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+            <Link href="/#ordering">{footer.helpLabel}</Link>
+            {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a>}
+          </nav>
+        </div>
       </div>
     </footer>
   );

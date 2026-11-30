@@ -9,20 +9,35 @@ export function makeOrderId(date = new Date()) {
   return `KN-${stamp}-${rand}`;
 }
 
-/** The text that lands in your WhatsApp. Edit the wording here if you like. */
+function itemSummary(lines: CartLine[]) {
+  return lines.flatMap((line, index) => {
+    const product = getProduct(line.slug);
+    if (!product) return [];
+    const price = product.price === null ? "Price to confirm" : formatPrice(product.price * line.qty);
+    const text = line.printText ?? product.customPrint?.text;
+    return [
+      `${index + 1}. ${product.name}`,
+      `   ${line.color} · Size ${line.size} · Qty ${line.qty} · ${price}`,
+      ...(text ? [`   Print text: ${text}`] : []),
+    ];
+  }).join("\n");
+}
+
+export function buildQuoteMessage(lines: CartLine[]) {
+  return [
+    "Hi KINZA NOIR! Could you quote these pieces for me?",
+    itemSummary(lines),
+    "Please confirm size availability, the finished price and shipping.",
+  ].join("\n\n");
+}
+
 export function buildOrderMessage(lines: CartLine[], c: Customer, orderId: string) {
-  const { subtotal, shipping, total } = cartTotals(lines);
-  const items = lines
-    .map((l, i) => {
-      const p = getProduct(l.slug);
-      if (!p) return "";
-      return `${i + 1}. ${p.name}\n   ${l.color} · Size ${l.size} · Qty ${l.qty} · ${formatPrice(p.price * l.qty)}`;
-    })
-    .filter(Boolean)
-    .join("\n");
+  const { subtotal, shipping, total, quoteRequired } = cartTotals(lines);
+  if (quoteRequired) return buildQuoteMessage(lines);
+  const items = itemSummary(lines);
 
   return [
-    `Hi ${site.name}! I'd like to place an order.`,
+    site.ordering.greeting,
     ``,
     `*Order ${orderId}*`,
     items,
@@ -45,6 +60,7 @@ export function buildOrderMessage(lines: CartLine[], c: Customer, orderId: strin
     .trim();
 }
 
-export function whatsappUrl(message: string) {
-  return `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function whatsappUrl(message = "") {
+  const chat = `https://wa.me/${site.whatsappNumber}`;
+  return message ? `${chat}?text=${encodeURIComponent(message)}` : chat;
 }

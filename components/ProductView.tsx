@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/content/site";
-import { formatPrice, productNo } from "@/lib/catalog";
+import { cartTotals, formatPrice } from "@/lib/catalog";
 import type { Product } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { Icon } from "./Icon";
@@ -17,6 +17,10 @@ export function ProductView({ product }: { product: Product }) {
   const [needSize, setNeedSize] = useState(false);
   const [added, setAdded] = useState(false);
 
+  const [lettering, setLettering] = useState(product.customPrint?.text ?? "");
+  const printText = lettering.trim() || product.customPrint?.text;
+  const quote = product.price === null;
+
   const color = product.colors[colorIdx];
   const shots = mediaCount(color);
   const soldOutSizes = product.soldOutSizes ?? [];
@@ -28,8 +32,8 @@ export function ProductView({ product }: { product: Product }) {
       document.getElementById("size-group")?.focus();
       return;
     }
-    cart.add({ slug: product.slug, color: color.name, size, qty });
-    if (thenCheckout) {
+    cart.add({ slug: product.slug, color: color.name, size, qty, printText });
+    if (thenCheckout && !quote && !cartTotals(cart.lines).quoteRequired) {
       cart.open("checkout");
     } else {
       setAdded(true);
@@ -41,10 +45,11 @@ export function ProductView({ product }: { product: Product }) {
   return (
     <div className="pdp">
       <div className="gallery">
-        <div className="gallery__main" key={`${colorIdx}-${shot}`}>
-          <ProductMedia product={product} color={color} index={shot} sizes="(max-width: 900px) 100vw, 55vw" priority />
+        <div className={`gallery__main ${product.customPrint ? "gallery__main--custom" : ""}`} key={`${colorIdx}-${shot}`}>
+          <ProductMedia product={product} color={color} index={shot} printText={printText} sizes="(max-width: 900px) 100vw, 55vw" priority />
         </div>
-        <div className="gallery__thumbs" role="group" aria-label="Product views">
+        {product.customPrint && <p className="preview-caption">Studio mockup · Front print preview</p>}
+        {shots > 1 && <div className="gallery__thumbs" role="group" aria-label="Product views">
           {Array.from({ length: shots }).map((_, i) => (
             <button
               key={i}
@@ -56,17 +61,24 @@ export function ProductView({ product }: { product: Product }) {
               <ProductMedia product={product} color={color} index={i} sizes="80px" />
             </button>
           ))}
-        </div>
+        </div>}
       </div>
 
       <div className="pdp__info">
-        <p className="kicker"><em className="accent">No. {productNo(product.slug)}</em> · {product.category}</p>
+        <p className="kicker">{product.category} / {site.drop}</p>
         <h1 className="pdp__title">{product.name}</h1>
         <p className="price price--lg">
           {product.compareAtPrice && <s className="price__was">{formatPrice(product.compareAtPrice)}</s>}
-          <span>{formatPrice(product.price)}</span>
+          <span>{product.price === null ? "Price on request" : formatPrice(product.price)}</span>
         </p>
         <p className="pdp__desc">{product.description}</p>
+
+        {product.customPrint && <div className="field print-entry">
+          <label htmlFor="garment-text">Text on your garment</label>
+          <input id="garment-text" maxLength={28} value={lettering} placeholder={product.customPrint.text}
+            onChange={event => setLettering(event.target.value)} aria-describedby="print-hint" />
+          <p id="print-hint" className="small muted">Keep the studio lettering or enter your own words. The artwork stays with the print.</p>
+        </div>}
 
         <div className="opt">
           <p className="opt__label">
@@ -92,10 +104,10 @@ export function ProductView({ product }: { product: Product }) {
 
         <div className="opt">
           <p className="opt__label">
-            Size {size && <span>{size}</span>}
-            <a href="#size-guide" className="opt__guide">
+            {quote ? "Requested size" : "Size"} {size && <span>{size}</span>}
+            {!product.customPrint && <a href="#size-guide" className="opt__guide" onClick={() => document.getElementById("size-guide")?.setAttribute("open", "")}>
               <Icon name="ruler" size={16} /> Size guide
-            </a>
+            </a>}
           </p>
           <div
             id="size-group"
@@ -103,7 +115,6 @@ export function ProductView({ product }: { product: Product }) {
             className={`sizes ${needSize ? "shake" : ""}`}
             role="radiogroup"
             aria-label="Size"
-            onAnimationEnd={() => setNeedSize(false)}
           >
             {product.sizes.map((s) => {
               const out = soldOutSizes.includes(s) || product.soldOut;
@@ -114,7 +125,7 @@ export function ProductView({ product }: { product: Product }) {
                   aria-checked={size === s}
                   disabled={out}
                   className={`size ${size === s ? "is-on" : ""}`}
-                  onClick={() => setSize(s)}
+                  onClick={() => { setSize(s); setNeedSize(false); }}
                   aria-label={out ? `${s}, sold out` : s}
                 >
                   {s}
@@ -122,7 +133,7 @@ export function ProductView({ product }: { product: Product }) {
               );
             })}
           </div>
-          {needSize && <p className="field__error">Please pick a size.</p>}
+          {needSize && <p className="field__error" role="alert">Please pick a size.</p>}
         </div>
 
         <div className="buy">
@@ -139,13 +150,13 @@ export function ProductView({ product }: { product: Product }) {
             {allSoldOut ? "Sold out" : added ? <><Icon name="check" /> Added</> : "Add to bag"}
           </button>
         </div>
-        {!allSoldOut && (
-          <button className="btn btn--wa btn--block" onClick={() => addToBag(true)}>
+        {!allSoldOut && !quote && (
+          <button className="btn btn--ghost btn--block" onClick={() => addToBag(true)}>
             <Icon name="whatsapp" /> Order now on WhatsApp
           </button>
         )}
 
-        <p className="pdp__note">{site.productNote}</p>
+        <p className="pdp__note">{quote ? "We’ll confirm size availability and quote the finished print on WhatsApp." : site.productNote}</p>
 
         <div className="acc">
           <details open>
@@ -156,7 +167,7 @@ export function ProductView({ product }: { product: Product }) {
               ))}
             </ul>
           </details>
-          <details id="size-guide">
+          {!product.customPrint && <details id="size-guide">
             <summary>Fit &amp; sizing</summary>
             <table className="size-table">
               <caption className="sr-only">Measurements in {site.sizeGuide.unit}</caption>
@@ -178,13 +189,13 @@ export function ProductView({ product }: { product: Product }) {
               </tbody>
             </table>
             <p className="muted small">All measurements in {site.sizeGuide.unit}. {site.sizeGuide.note}</p>
-          </details>
-          <details>
+          </details>}
+          {!quote && <details>
             <summary>Shipping &amp; swaps</summary>
             <p>{site.shipping.note}</p>
-            {site.shipping.freeAbove > 0 && <p>Free shipping on orders above {formatPrice(site.shipping.freeAbove)}.</p>}
+            {site.shipping.freeAbove > 0 && <p>Free shipping on orders of {formatPrice(site.shipping.freeAbove)} or more.</p>}
             <p>{site.returns}</p>
-          </details>
+          </details>}
         </div>
       </div>
     </div>

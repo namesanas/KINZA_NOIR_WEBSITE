@@ -19,7 +19,8 @@ export function cartTotals(lines: CartLine[]) {
   const subtotal = lines.reduce((sum, l) => sum + (getProduct(l.slug)?.price ?? 0) * l.qty, 0);
   const { flatFee, freeAbove } = site.shipping;
   const shipping = subtotal === 0 || (freeAbove > 0 && subtotal >= freeAbove) ? 0 : flatFee;
-  return { subtotal, shipping, total: subtotal + shipping };
+  const quoteRequired = lines.some((line) => getProduct(line.slug)?.price === null);
+  return { subtotal, shipping, total: subtotal + shipping, quoteRequired };
 }
 
 /** Ink or ivory, whichever reads better on the given background colour. */

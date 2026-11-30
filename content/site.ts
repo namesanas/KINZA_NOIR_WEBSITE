@@ -110,7 +110,7 @@ export const site = {
     sendOrdersToHq: true,
     // Cloudflare Turnstile *site* key (public). Leave "" until you create one:
     // Cloudflare → Turnstile → Add widget → kinzanoir.live.
-    turnstileSiteKey: "",
+    turnstileSiteKey: "0x4AAAAAAGZXacGZln98JiSx",
   },
 
   /* Shown as choices at checkout and written into the WhatsApp message. */

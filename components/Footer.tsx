@@ -15,6 +15,13 @@ export function Footer() {
             <a href={whatsappUrl()} target="_blank" rel="noopener">
               <Icon name="whatsapp" size={19} />{footer.orderLink}
             </a>
+            {site.social.instagram && (
+              <div>
+                <a href={site.social.instagram} target="_blank" rel="noopener">
+                  <Icon name="instagram" size={19} />{site.social.instagramHandle}
+                </a>
+              </div>
+            )}
           </div>
           <div className="footer__contact">
             <h3>{footer.marketingLabel}</h3>

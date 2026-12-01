@@ -133,7 +133,8 @@ export const site = {
   },
 
   social: {
-    instagram: "", // ← PLACEHOLDER: your Instagram profile link
+    instagram: "https://www.instagram.com/kinzanoir.live/",
+    instagramHandle: "@kinzanoir.live",
   },
 } as const;
 

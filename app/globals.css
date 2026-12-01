@@ -1260,8 +1260,8 @@ html { scroll-padding-top: calc(var(--header-h) + 16px); }
 .stage__area text { font: 600 13px var(--font-body); fill: #fff; paint-order: stroke; stroke: #0007; stroke-width: 3px; pointer-events: none; }
 .stage__area.is-active rect { stroke: var(--gold-2); stroke-width: 2.5; fill: #ffffff1a; }
 .stage__layer { cursor: grab; }
-.stage__sel rect:first-child { fill: none; stroke: var(--gold-2); stroke-width: 1.5; stroke-dasharray: 4 3; cursor: move; pointer-events: stroke; }
-.stage__sel.is-out rect:first-child { stroke: #ff6b5a; }
+.stage__sel > rect:first-child { fill: none; stroke: var(--gold-2); stroke-width: 1.5; stroke-dasharray: 4 3; cursor: move; pointer-events: stroke; }
+.stage__sel.is-out > rect:first-child { stroke: #ff6b5a; }
 .stage__sel line { stroke: var(--gold-2); stroke-width: 1.5; }
 .stage__handle { fill: #fff; stroke: var(--noir); stroke-width: 1.5; cursor: nwse-resize; }
 .stage__rot { fill: var(--gold-2); stroke: var(--noir); stroke-width: 1.5; cursor: grab; }
@@ -1364,3 +1364,44 @@ html { scroll-padding-top: calc(var(--header-h) + 16px); }
 .curve__presets { display: flex; flex-wrap: wrap; gap: 6px; }
 .curve__presets button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: 500 .8rem var(--font-body); cursor: pointer; }
 .curve__presets button.is-on { border-color: var(--oxblood); color: var(--oxblood); background: #63243510; }
+
+/* ── Studio: touch + mobile fit ─────────────────────────────────────────── */
+.stage { touch-action: pan-y pinch-zoom; }
+.stage__layer, .stage__sel, .stage__sel * { touch-action: none; }
+.stage__hit { fill: transparent; stroke: none; }
+.stage__sel .stage__hit { pointer-events: all; }
+.stage__sel g { cursor: inherit; }
+.stage__sel g:has(.stage__rot) { cursor: grab; }
+.stage__sel g:has(.stage__handle) { cursor: nwse-resize; }
+
+@media (max-width: 700px) {
+  /* keep the garment in view (and small enough to leave room for the controls) */
+  .studio__stage .stage { width: auto; max-width: 100%; max-height: 52svh; margin-inline: auto; }
+  .studio--design .studio__stage {
+    position: sticky; top: var(--header-h); z-index: 5;
+    margin-inline: -18px; padding: 8px 18px 6px; background: var(--bone); border-bottom: 1px solid var(--line);
+  }
+  .studio--design .studio__stage .stage { max-height: 38svh; }
+  .studio--design .studio__caption { display: none; }
+  .studio__stage-bar { margin-bottom: 8px; }
+  .studio__history .icon-text { padding: 6px 10px; font-size: .82rem; }
+  .seg button { padding: 6px 14px; font-size: .84rem; }
+
+  /* ── Shop grid: smaller cards on phones ── */
+  .page-intro { padding: 28px 0 18px; }
+  .page-intro .editorial { font-size: clamp(2.6rem, 12vw, 3.4rem); }
+  .page-intro > p:last-child { font-size: .92rem; margin-top: 8px; }
+  .toolbar { gap: 10px; padding: 10px 0; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -18px; padding-inline: 18px; width: calc(100% + 36px); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 34px; padding-inline: 11px; font-size: .8rem; }
+  .sort select { min-height: 34px; font-size: .82rem; padding: 0 32px 0 12px; background-position: right 12px center; }
+  .count-line { margin: 10px 0 14px; font-size: .8rem; }
+  .grid { gap: 20px 10px; }
+  .product-tile { margin-bottom: 8px; }
+  .product-card__category { font-size: .62rem; }
+  .product-card h3 { font-size: 1.02rem; margin: 2px 0; }
+  .price { font-size: .82rem; gap: 6px; }
+  .product-colours { font-size: .68rem; margin-top: 3px; }
+  .product-colours .dots i { width: 8px; height: 8px; }
+}

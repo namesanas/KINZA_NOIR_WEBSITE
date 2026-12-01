@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studioImage, type PrintArea, type StudioGarment, type StudioSide } from "@/content/studio";
 import { LINE_H, curvedLayout, fontById, graphicById, isCurved, layerSize, overflows, pxPerCm, type Layer } from "@/lib/studio";
 
@@ -39,6 +39,30 @@ export function Stage({
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const areas = garment.areas.filter((a) => a.side === side);
+
+  // Handles are drawn in SVG units; size them from real screen pixels so they stay
+  // finger-sized on a phone (the 800-unit stage is only ~350px wide there).
+  const [ui, setUi] = useState({ u: 1, touch: false });
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const measure = () => setUi({ u: 800 / Math.max(el.getBoundingClientRect().width, 1), touch });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    // Let the page scroll when swiping the garment, but not when dragging a design.
+    const onTouch = (e: TouchEvent) => {
+      if ((e.target as Element).closest?.(".stage__layer, .stage__sel")) e.preventDefault();
+    };
+    el.addEventListener("touchstart", onTouch, { passive: false });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("touchstart", onTouch);
+    };
+  }, []);
+  const hs = (ui.touch ? 14 : 10) * ui.u; // visible handle size
+  const hit = (ui.touch ? 40 : 16) * ui.u; // touch target size
 
   const toSvg = (e: { clientX: number; clientY: number }) => {
     const m = svg.current!.getScreenCTM()!.inverse();
@@ -126,7 +150,7 @@ export function Stage({
         areas.map((a) => (
           <g key={a.id} className={`stage__area ${activeArea === a.id ? "is-active" : ""}`} onPointerDown={(e) => { e.stopPropagation(); onSelectArea(a.id); onSelect(null); }}>
             <rect x={a.x} y={a.y} width={a.w} height={a.h} />
-            <text x={a.x + 4} y={a.y - 5}>{a.label}</text>
+            <text x={a.x + 4} y={a.y - 5} fontSize={Math.max(13, 11 * ui.u)}>{a.label}</text>
           </g>
         ))}
 
@@ -138,7 +162,7 @@ export function Stage({
         </g>
       ))}
 
-      {sel && areas.some((a) => a.id === sel.areaId) && <Selection layer={sel} area={areaOf(sel)} onStart={(e, mode) => start(e, sel, mode)} />}
+      {sel && areas.some((a) => a.id === sel.areaId) && <Selection layer={sel} area={areaOf(sel)} hs={hs} hit={hit} onStart={(e, mode) => start(e, sel, mode)} />}
     </svg>
   );
 }
@@ -218,7 +242,7 @@ function LayerView({ layer: l, area: a, onPointerDown }: { layer: Layer; area: P
   );
 }
 
-function Selection({ layer: l, area: a, onStart }: { layer: Layer; area: PrintArea; onStart: (e: React.PointerEvent, mode: "move" | "scale" | "rotate") => void }) {
+function Selection({ layer: l, area: a, hs, hit, onStart }: { layer: Layer; area: PrintArea; hs: number; hit: number; onStart: (e: React.PointerEvent, mode: "move" | "scale" | "rotate") => void }) {
   const k = pxPerCm(a);
   const { w, h } = layerSize(l);
   const cx = a.x + a.w / 2 + l.x * k;
@@ -229,14 +253,21 @@ function Selection({ layer: l, area: a, onStart }: { layer: Layer; area: PrintAr
   return (
     <g transform={`translate(${cx} ${cy}) rotate(${l.rot})`} className={`stage__sel ${out ? "is-out" : ""}`}>
       <rect x={-W / 2 - 3} y={-H / 2 - 3} width={W + 6} height={H + 6} onPointerDown={(e) => onStart(e, "move")} />
-      <line x1={0} y1={-H / 2 - 3} x2={0} y2={-H / 2 - 22} />
-      <circle className="stage__rot" cx={0} cy={-H / 2 - 26} r={7} onPointerDown={(e) => onStart(e, "rotate")}>
-        <title>Rotate</title>
-      </circle>
+      <line x1={0} y1={-H / 2 - 3} x2={0} y2={-H / 2 - 3 - hs * 1.6} />
+      <g onPointerDown={(e) => onStart(e, "rotate")}>
+        <circle className="stage__rot" cx={0} cy={-H / 2 - 3 - hs * 1.6 - hs * 0.6} r={hs * 0.6}>
+          <title>Rotate</title>
+        </circle>
+        <circle className="stage__hit" cx={0} cy={-H / 2 - 3 - hs * 1.6 - hs * 0.6} r={hit / 2} />
+      </g>
       {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => (
-        <rect key={`${sx}${sy}`} className="stage__handle" x={sx * (W / 2 + 3) - 6} y={sy * (H / 2 + 3) - 6} width={12} height={12} onPointerDown={(e) => onStart(e, "scale")}>
-          <title>Resize</title>
-        </rect>
+        <g key={`${sx}${sy}`} onPointerDown={(e) => onStart(e, "scale")}>
+          {/* sit just outside the corner so small text isn't hidden under the handles */}
+          <rect className="stage__handle" x={sx * (W / 2 + 3 + hs * 0.35) - hs / 2} y={sy * (H / 2 + 3 + hs * 0.35) - hs / 2} width={hs} height={hs}>
+            <title>Resize</title>
+          </rect>
+          <rect className="stage__hit" x={sx * (W / 2 + 3 + hit * 0.3) - hit / 2} y={sy * (H / 2 + 3 + hit * 0.3) - hit / 2} width={hit} height={hit} />
+        </g>
       ))}
     </g>
   );

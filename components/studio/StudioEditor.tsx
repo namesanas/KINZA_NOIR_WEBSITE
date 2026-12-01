@@ -229,7 +229,7 @@ export function StudioEditor() {
   const sideLayers = layers.filter((l) => garment.areas.find((a) => a.id === l.areaId)?.side === side);
 
   return (
-    <div className="studio">
+    <div className={`studio studio--${step}`}>
       <div className="studio__stage">
         <div className="studio__stage-bar">
           <div className="seg" role="group" aria-label="View">
